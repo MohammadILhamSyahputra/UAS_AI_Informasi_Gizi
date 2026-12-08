@@ -1,0 +1,13 @@
+train: ../train/images
+val: ../valid/images
+test: ../test/images
+
+nc: 1
+names: ['informasi_nilai_gizi']
+
+roboflow:
+  workspace: mohilhams-workspace
+  project: tabel_informasi_nilai_gizi
+  version: 2
+  license: CC BY 4.0
+  url: https://universe.roboflow.com/mohilhams-workspace/tabel_informasi_nilai_gizi/dataset/2
