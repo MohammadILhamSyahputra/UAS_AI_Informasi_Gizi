@@ -1,30 +1,85 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
+import 'dart:typed_data';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mobile/app.dart';
+import 'package:mobile/data/gateway_api_client.dart';
+import 'package:mobile/data/models/analysis_result.dart';
+import 'package:mobile/data/server_config_store.dart';
+import 'package:mobile/logic/analysis_controller.dart';
+import 'package:mobile/services/ocr_service.dart';
+import 'package:mobile/services/yolo_detector_service.dart';
 
-import 'package:mobile/main.dart';
+class _StubYolo implements YoloDetectorService {
+  @override
+  Future<YoloDetectionResult> detectAndCrop({
+    required String imagePath,
+    bool forceFullImage = false,
+  }) async {
+    throw UnimplementedError();
+  }
+
+  @override
+  void dispose() {}
+}
+
+class _StubOcr implements OcrService {
+  @override
+  Future<OcrOutput> recognizeText(Uint8List imageBytes) async {
+    throw UnimplementedError();
+  }
+
+  @override
+  Future<void> dispose() async {}
+}
+
+class _StubGateway implements GatewayApiClient {
+  @override
+  Future<GatewayHealth> checkHealth(String baseUrl) async {
+    return const GatewayHealth(
+      status: 'ok',
+      geminiConfigured: true,
+      geminiModel: 'gemini-2.5-flash',
+    );
+  }
+
+  @override
+  Future<GeminiAssessment> analyzeNutrition({
+    required String baseUrl,
+    required String ocrText,
+    Uint8List? cropImageBytes,
+  }) async {
+    throw UnimplementedError();
+  }
+}
+
+class _StubStore implements ServerConfigStore {
+  @override
+  Future<String> loadServerUrl() async => 'http://10.0.2.2:8000';
+
+  @override
+  Future<void> saveServerUrl(String url) async {}
+}
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  testWidgets('NutriScan home screen renders core controls in Indonesian',
+      (WidgetTester tester) async {
+    final controller = AnalysisController(
+      yoloService: _StubYolo(),
+      ocrService: _StubOcr(),
+      gatewayClient: _StubGateway(),
+      configStore: _StubStore(),
+    );
+    await controller.initialize();
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    await tester.pumpWidget(NutriScanApp(controller: controller));
+    await tester.pumpAndSettle();
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+    expect(find.text('NutriScan'), findsOneWidget);
+    expect(find.text('Gateway Aktif'), findsOneWidget);
+    expect(find.text('Kamera'), findsOneWidget);
+    expect(find.text('Galeri'), findsOneWidget);
+    expect(find.text('Analisa Nilai Gizi'), findsOneWidget);
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    controller.dispose();
   });
 }
