@@ -1,6 +1,65 @@
-# NutriScan — Analisa Informasi Nilai Gizi (Flutter Android + YOLO11 On-Device + ML Kit OCR + FastAPI Gemini Gateway)
+PROJEK UAS KECERDASAN BUATAN
+MOHAMMAD ILHAM SYAHPUTRA (243107030092)
+MUHAMMAD FIKRI WAFIUDDIN (243107030080)
+# NutriScan — Sistem Deteksi Tabel Informasi Nilai Gizi pada Kemasan Makanan dan Minuman untuk Prediksi Kelayakan Konsumsi Berbasis YOLOv11, OCR, dan LLM
 
-Aplikasi mobile **Android** (Flutter) untuk menganalisa tabel **Informasi Nilai Gizi** pada kemasan produk makanan/minuman dan memberikan saran kelayakan konsumsi.
+Aplikasi mobile **Android** (Flutter) untuk mendeteksi tabel **Informasi Nilai Gizi** pada kemasan produk makanan/minuman, mengekstrak teksnya dengan OCR, dan memberikan analisis serta saran kelayakan konsumsi berbasis LLM.
+
+> **Mata Kuliah:** Kecerdasan Buatan (UAS Semester Genap 2026/2027)  
+> **Program Studi:** D3 Manajemen Informatika — PSDKU Politeknik Negeri Malang di Kota Kediri  
+> **Kelompok:** _(Isi Nama & NIM Anggota 1, Nama & NIM Anggota 2)_
+
+---
+
+## Latar Belakang & Inovasi
+
+### Permasalahan yang Diselesaikan
+Banyak konsumen kesulitan membaca dan memahami tabel Informasi Nilai Gizi pada kemasan makanan/minuman karena ukuran tulisan yang kecil, tata letak tabel yang beragam, serta kurangnya pemahaman terhadap batas aman asupan harian (gula, garam/natrium, lemak jenuh, kalori).
+
+### Inovasi & Perbedaan dengan Aplikasi Sejenis
+1. **Pendekatan Hybrid 3-Tahap (YOLOv11 + OCR + LLM):** Tidak hanya melakukan pemindaian barcode (yang sering gagal pada produk lokal/UMKM), sistem mendeteksi langsung area tabel gizi pada foto kemasan menggunakan **YOLOv11n** on-device, mengekstrak teks terstruktur menggunakan **Google ML Kit OCR**, lalu menganalisis kelayakan konsumsi secara kontekstual menggunakan **LLM (Gemini 2.5 Flash)**.
+2. **Deteksi & OCR On-Device:** Inferensi deteksi objek dan OCR berjalan langsung di perangkat Android sehingga lebih cepat dan hemat bandwidth sebelum dikirim ke gateway LLM.
+3. **Output Terstruktur & Mudah Dipahami:** Menghasilkan skor kelayakan (0–100), verdict, sorotan nutrisi penting, serta saran konsumsi.
+
+### Keterbatasan
+- Kualitas deteksi dan pembacaan OCR dipengaruhi oleh pencahayaan, pantulan cahaya pada kemasan plastik/mengkilap, dan sudut pengambilan gambar.
+- Analisis kelayakan konsumsi saat ini bersifat umum (belum dipersonalisasi berdasarkan riwayat penyakit atau kebutuhan kalori spesifik pengguna).
+- Fitur analisis LLM memerlukan koneksi internet untuk menghubungi backend gateway Gemini.
+
+### Rencana Pengembangan
+- Penambahan profil kesehatan pengguna (misalnya diabetes, hipertensi, diet rendah kalori) agar saran LLM lebih personal.
+- Penambahan dataset kemasan dengan kondisi pencahayaan minim, kemasan melengkung, dan variasi bahasa.
+- Dukungan pemindaian barcode sebagai pelengkap jika tabel gizi pada kemasan rusak/terpotong.
+
+---
+
+## Dataset
+
+- **Sumber Dataset:** Dikumpulkan secara mandiri dari foto kemasan makanan dan minuman, kemudian dianotasi dan dikelola melalui Roboflow.
+- **Tautan Dataset:** [Roboflow Universe — tabel_informasi_nilai_gizi (v2)](https://universe.roboflow.com/mohilhams-workspace/tabel_informasi_nilai_gizi/dataset/2) (Lisensi: CC BY 4.0)
+- **Karakteristik Dataset:**
+  - **Kelas:** 1 kelas (`informasi_nilai_gizi`)
+  - **Pembagian Data (Split):**
+    - Training: 102 citra
+    - Validation: 20 citra
+    - Testing: 14 citra
+
+---
+
+## Hasil Pelatihan & Evaluasi Model YOLOv11
+
+Model dilatih menggunakan `train.py` (`yolo11n.pt`, `epochs=50`, `imgsz=512`, `batch=4`). Hasil evaluasi pada epoch ke-50 (`runs/detect/train-2/results.csv`):
+
+| Metrik | Nilai |
+| :--- | :--- |
+| **Precision (B)** | 0.9880 (98.80%) |
+| **Recall (B)** | 1.0000 (100.00%) |
+| **mAP@0.5** | 0.9950 (99.50%) |
+| **mAP@0.5:0.95** | 0.9612 (96.12%) |
+
+Grafik pelatihan, confusion matrix, dan contoh prediksi validasi tersimpan di `runs/detect/train-2/`, sedangkan hasil uji citra baru (`abon.jpg`, `kopi.jpeg`, `susu.jpeg`) tersimpan di `runs/detect/predict/` hingga `predict-4/`.
+
+---
 
 ## Arsitektur Hybrid
 
@@ -22,18 +81,20 @@ Aplikasi mobile **Android** (Flutter) untuk menganalisa tabel **Informasi Nilai 
 
 ## Struktur Direktori Utama
 
+- `train.py` — Script pelatihan dan validasi model YOLOv11n.
+- `test_one.py` — Script pengujian inferensi model pada citra baru.
 - `runs/detect/train-2/weights/best.pt` — Model YOLO11n hasil training (1 kelas: `informasi_nilai_gizi`, `imgsz=512`).
 - `scripts/export_tflite.py` — Script konversi `best.pt` → `mobile/assets/models/best_float32.tflite` + verifikasi akurasi.
+- `tabel_informasi_nilai_gizi.v2i.yolov11/` — Dataset format YOLOv11 (train, valid, test).
 - `backend/` — Server FastAPI ringan (khusus Gemini Gateway).
 - `mobile/` — Projek aplikasi Android Flutter (YOLO TFLite + ML Kit OCR + UI Material 3).
+- `mobile/build/app/outputs/flutter-apk/app-debug.apk` — File APK Android siap pasang.
 
 ---
 
 ## Cara Cepat Menjalankan di Windows (`.bat`)
 
-Di folder root projek tersedia 5 file `.bat` yang tinggal di-klik dua kali:
-
-- `allow_firewall.bat` — _(Jalankan sekali saja)_ Membuka akses Windows Firewall (hapus blokir `python.exe` + buka TCP port `8000`) agar backend dapat diakses dari HP
+- `allow_firewall.bat` — _(Jalankan sekali saja)_ Membuka akses Windows Firewall (hapus blokir `python.exe` + buka TCP port `8000`) agar backend dapat diakses dari HP.
 
 ---
 

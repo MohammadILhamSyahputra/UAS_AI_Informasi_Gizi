@@ -8,6 +8,7 @@ import '../widgets/analysis_progress_panel.dart';
 import '../widgets/connection_status_chip.dart';
 import '../widgets/photo_picker_area.dart';
 import '../widgets/server_settings_dialog.dart';
+import 'evaluation_screen.dart';
 import 'result_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -83,9 +84,12 @@ class _HomeScreenState extends State<HomeScreen> {
               children: [
                 Icon(Icons.health_and_safety_outlined, size: 24),
                 SizedBox(width: 8),
-                Text(
-                  'NutriScan',
-                  style: TextStyle(fontWeight: FontWeight.w800),
+                Flexible(
+                  child: Text(
+                    'NutriScan',
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontWeight: FontWeight.w800),
+                  ),
                 ),
               ],
             ),
@@ -93,6 +97,17 @@ class _HomeScreenState extends State<HomeScreen> {
               ConnectionStatusChip(
                 status: _controller.connectionStatus,
                 onTap: _openServerSettings,
+              ),
+              IconButton(
+                onPressed: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const EvaluationScreen(),
+                    ),
+                  );
+                },
+                tooltip: 'Evaluasi Model (YOLO & LLM)',
+                icon: const Icon(Icons.analytics_outlined),
               ),
               IconButton(
                 onPressed: _openServerSettings,
