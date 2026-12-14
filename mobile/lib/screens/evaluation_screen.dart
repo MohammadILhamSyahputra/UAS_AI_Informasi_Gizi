@@ -74,7 +74,7 @@ class EvaluationScreen extends StatelessWidget {
             const SizedBox(height: 16),
             _SectionCard(
               icon: Icons.psychology_outlined,
-              title: '2. Evaluasi Keluaran LLM (Gemini 2.5 Flash)',
+              title: '2. Evaluasi Keluaran LLM',
               subtitle:
                   'Penilaian kualitatif terstruktur terhadap 3 variasi prompt pada teks hasil OCR tabel Informasi Nilai Gizi.',
               child: Column(
