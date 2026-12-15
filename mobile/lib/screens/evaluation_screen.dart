@@ -30,8 +30,8 @@ class EvaluationScreen extends StatelessWidget {
                       Expanded(
                         child: _MetricTile(
                           label: 'mAP@0.5',
-                          value: '99.50%',
-                          raw: '0.9950',
+                          value: '99.3%',
+                          raw: '0.993',
                           color: scheme.primary,
                         ),
                       ),
@@ -39,8 +39,8 @@ class EvaluationScreen extends StatelessWidget {
                       Expanded(
                         child: _MetricTile(
                           label: 'Precision',
-                          value: '98.80%',
-                          raw: '0.9880',
+                          value: '94.90%',
+                          raw: '0.9490',
                           color: scheme.tertiary,
                         ),
                       ),
@@ -61,8 +61,8 @@ class EvaluationScreen extends StatelessWidget {
                       Expanded(
                         child: _MetricTile(
                           label: 'mAP@0.5:0.95',
-                          value: '96.12%',
-                          raw: '0.9612',
+                          value: '96.30%',
+                          raw: '0.9630',
                           color: scheme.secondary,
                         ),
                       ),
